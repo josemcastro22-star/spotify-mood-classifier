@@ -1,0 +1,40 @@
+name: Train & Evaluate Mood Classifier
+
+on:
+  push:
+    paths:
+      - 'mood_classifier.py'
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install numpy pandas scikit-learn matplotlib seaborn joblib
+
+      - name: Train model
+        run: python mood_classifier.py --train
+
+      - name: Upload charts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mood-charts-${{ github.run_number }}
+          path: charts/
+          retention-days: 30
+
+      - name: Upload trained model
+        uses: actions/upload-artifact@v4
+        with:
+          name: mood-model-${{ github.run_number }}
+          path: models/
+          retention-days: 30
